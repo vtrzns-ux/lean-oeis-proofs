@@ -1,0 +1,57 @@
+Lean (version 4.36.0, x86_64-w64-windows-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+Checking A403338.lean  SHA-256 df9dee289effbbbc54697cc70ebd8dcd482bb0d9240c01e8861196f587a5227c
+Checking A403338/General.lean  SHA-256 4d1474e26b9b162a71ae0f57726f337fba13ea443d3808d4208ba6884d349e89
+Checking A403338/Examples.lean  SHA-256 d9b90c64baaa34c0149897e3708e8c798c2d4a06fa599ea446c107d561d76c39
+Checking Audit.lean  SHA-256 9b9472ec2560fe20f8c783b7cb16fb23774b0537347f327f82d2952c0e775778
+A403338.original_formula :
+  A403338.series 6 * ∏' (j : ℕ), (1 - PowerSeries.X ^ (j + 1)) =
+    ∑' (k : ℤ), PowerSeries.C (↑k.negOnePow * (6 * k + 1) ^ 12) * PowerSeries.X ^ (k * (3 * k + 1) / 2).toNat
+A403338.divisible (n : ℕ) (hn : 0 < n) : 144 ∣ A403338.a n
+A403338.a_zero : A403338.a 0 = 1
+A403338.sharp (d : ℕ) : (∀ (n : ℕ), 0 < n → ↑d ∣ A403338.a n) ↔ d ∣ 144
+A403338.greatest : IsGreatest {d | ∀ (n : ℕ), 0 < n → ↑d ∣ A403338.a n} 144
+A403338.original_sharp (d : ℕ) :
+  (∀ (n : ℕ),
+      0 < n →
+        ↑d ∣
+          (PowerSeries.coeff n)
+            ((∑' (k : ℤ),
+                PowerSeries.C (↑k.negOnePow * (6 * k + 1) ^ 12) * PowerSeries.X ^ (k * (3 * k + 1) / 2).toNat) *
+              (∏' (j : ℕ), (1 - PowerSeries.X ^ (j + 1))).invOfUnit 1)) ↔
+    d ∣ 144
+A403338.initial_values : List.map A403338.a (List.range 17) = A403338.firstTerms
+def A403338.modulus : ℕ → ℕ :=
+fun m => 2 ^ (3 + m.factorization 2) * 3 ^ (1 + m.factorization 3)
+A403338.family_sharp {m : ℕ} (hm : 0 < m) (d : ℕ) : (∀ (n : ℕ), 0 < n → ↑d ∣ A403338.term m n) ↔ d ∣ A403338.modulus m
+A403338.family_greatest {m : ℕ} (hm : 0 < m) :
+  IsGreatest {d | ∀ (n : ℕ), 0 < n → ↑d ∣ A403338.term m n} (A403338.modulus m)
+'A403338.denominator_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A403338.numerator_hasSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A403338.series_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A403338.numerator_coeff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A403338.common_iff_diff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A403338.common_iff_weights' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A403338.sixth_power' depends on axioms: [propext]
+'A403338.divisible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A403338.a_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A403338.excluded_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A403338.sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A403338.greatest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A403338.original_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A403338.original_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A403338.initial_values' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A403338.family_divisible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A403338.family_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A403338.family_greatest' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS  18 axiom reports. Only standard Lean axioms used.
+Exporting proof terms and their transitive dependencies.
+Export  70736140 bytes  SHA-256 0ba5cbc10e58f511e4ff6dd2c98212f5674cf361a6d96cdbcb554ccfa48816a9
+Running leanchecker --from-export
+Lean default kernel accepts the solution
+Running lean4lean --import
+checked 14667 declarations
+Running con-leche --verified --jobs=4
+con-leche: accepted 14666 declarations (--verified)
+con-leche: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
+con-leche: 2 declarations hoisted ahead of the pinned Nat operations they ground: Nat.mul._f, Nat.mul
+PASS  All requested checks completed.

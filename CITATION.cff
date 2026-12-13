@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use these Lean proofs, cite this repository and specify the theorem name and commit hash."
+title: "Lean proofs for OEIS A403338 and A403080"
+type: software
+authors:
+  - name: "vtrzns-ux"
+    website: "https://github.com/vtrzns-ux"
+repository-code: "https://github.com/vtrzns-ux/lean-oeis-proofs"
+abstract: "AI-assisted Lean 4 formalizations of an exact coefficient gcd and a counting formula for maximum-diagonal perfect matchings."
+keywords:
+  - Lean 4
+  - OEIS
+  - formal proofs
+  - power series
+  - perfect matchings

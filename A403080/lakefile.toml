@@ -1,0 +1,15 @@
+name = "a403080"
+version = "1.0.0"
+defaultTargets = ["A403080"]
+
+[leanOptions]
+warningAsError = true
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "A403080"
+globs = ["A403080.*"]

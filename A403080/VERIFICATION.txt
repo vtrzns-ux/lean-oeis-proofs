@@ -1,0 +1,146 @@
+Lean (version 4.36.0, x86_64-w64-windows-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+Checking A403080/Geometry.lean  SHA-256 a4a4045b27fceab7fff9240f4c6622a4ce44d27995e3e7fe75e5071b64c6eb47
+Checking A403080/Lines.lean  SHA-256 0c94101bb6de700340a4050b932c8d946d6b141b6fbc22c696b3af1c04a89523
+Checking A403080/Counting.lean  SHA-256 3fa6b97cf35f51bc880de767796810ebf556b2e8e2fd258e461b7775fde12376
+Checking A403080/Blocks.lean  SHA-256 22229a30f5fdc4010cb489ac7dc618a5accbc54878f77d2c3bfd385e0827cd56
+Checking A403080/Fill.lean  SHA-256 d5f15df7dbbd9a9fffb540783f503ccdca7907400b733b430684256f1aa720f0
+Checking A403080/Construction.lean  SHA-256 02a2e06e5231a11ec07556431fa7fd30f85ca529b8c1130e3344fab8001f6135
+Checking A403080/Bijection.lean  SHA-256 c0f4884dbb1eb3ab23ca4204e5d61176b9518981642b04ce60e93cd327483f3f
+Checking A403080/Product.lean  SHA-256 a15d79cba20222485ebfb6705787bd1d4c39c97e3394ec1717014fd555bb0b18
+Checking A403080/Grid.lean  SHA-256 5c68c0fd11bfb95d74756e0600a52f1212e24b85b026ec848f52ade7fcebe4f9
+Checking A403080.lean  SHA-256 5efd6643c5cfeef16f812d352714fd1b8ba02d94d275b5f54c48604da9a38747
+Checking A403080/Edges.lean  SHA-256 461db39e034ed3401b4687cc8455c9ea61c3da0dc7a6d097abf6d90f0890b895
+Checking A403080/Examples.lean  SHA-256 4445fb6a56e07dd64b6cacb7b9066a96f9271a8764710bdbdfc91dc250ba56f1
+Checking Audit.lean  SHA-256 e79fc04b45a91139e30d692a270028f4d547cd25989c1256e11ab254ae253313
+def A403080.Adj : A403080.P → A403080.P → Prop :=
+fun p q =>
+  p.1 = q.1 ∧ (p.2 + 1 = q.2 ∨ q.2 + 1 = p.2) ∨
+    p.2 = q.2 ∧ (p.1 + 1 = q.1 ∨ q.1 + 1 = p.1) ∨ p.1 + 1 = q.1 ∧ p.2 + 1 = q.2 ∨ q.1 + 1 = p.1 ∧ q.2 + 1 = p.2
+def A403080.Perfect : {n : ℕ} → (A403080.Square n → A403080.Square n) → Prop :=
+fun {n} f => Function.Involutive f ∧ ∀ (p : A403080.Square n), A403080.Adj (A403080.raw p) (A403080.raw (f p))
+def A403080.diagonals : {n : ℕ} → (A403080.Square n → A403080.Square n) → ℕ :=
+fun {n} f => {p | ↑p.1 + 1 = ↑(f p).1 ∧ ↑p.2 + 1 = ↑(f p).2}.card
+@[reducible] def A403080.Family : ℕ → ℕ → Type :=
+fun n k => { f // A403080.Perfect f ∧ A403080.diagonals f = 2 * k }
+def A403080.T : ℕ → ℕ → ℕ :=
+fun n k => Nat.card (A403080.Family n k)
+def A403080.Edges.PerfectSet : {n : ℕ} → A403080.Edges.EdgeSet n → Prop :=
+fun {n} E =>
+  (∀ (p q : A403080.Square n), s(p, q) ∈ E → A403080.Adj (A403080.raw p) (A403080.raw q)) ∧
+    ∀ (p : A403080.Square n), ∃! q, s(p, q) ∈ E
+def A403080.Edges.Slanted : {n : ℕ} → Sym2 (A403080.Square n) → Prop :=
+fun {n} e => ∃ p q, e = s(p, q) ∧ ↑p.1 + 1 = ↑q.1 ∧ ↑p.2 + 1 = ↑q.2
+A403080.maximum (n : ℕ) :
+  (∃ f, A403080.Perfect f ∧ A403080.diagonals f = 2 * (n * (n - 1))) ∧
+    ∀ (f : A403080.Square n → A403080.Square n), A403080.Perfect f → A403080.diagonals f ≤ 2 * (n * (n - 1))
+A403080.classification (n : ℕ) : A403080.Code n ≃ A403080.Family n (n * (n - 1))
+A403080.T_factorials (n : ℕ) : A403080.T n (n * (n - 1)) = (2 * (n / 2)).factorial * (2 * (n - n / 2)).factorial
+A403080.conjecture (n : ℕ) :
+  A403080.T n (n * (n - 1)) = if n % 2 = 0 then n.factorial ^ 2 else (n - 1).factorial * (n + 1).factorial
+A403080.original_statement (n : ℕ) :
+  Nat.card
+      { f //
+        ((∀ (p : Fin (2 * n) × Fin (2 * n)), f (f p) = p) ∧
+            ∀ (p : Fin (2 * n) × Fin (2 * n)),
+              ↑p.1 = ↑(f p).1 ∧ (↑p.2 + 1 = ↑(f p).2 ∨ ↑(f p).2 + 1 = ↑p.2) ∨
+                ↑p.2 = ↑(f p).2 ∧ (↑p.1 + 1 = ↑(f p).1 ∨ ↑(f p).1 + 1 = ↑p.1) ∨
+                  ↑p.1 + 1 = ↑(f p).1 ∧ ↑p.2 + 1 = ↑(f p).2 ∨ ↑(f p).1 + 1 = ↑p.1 ∧ ↑(f p).2 + 1 = ↑p.2) ∧
+          {p | ↑p.1 + 1 = ↑(f p).1 ∧ ↑p.2 + 1 = ↑(f p).2}.card = 2 * (n * (n - 1)) } =
+    if n % 2 = 0 then n.factorial ^ 2 else (n - 1).factorial * (n + 1).factorial
+A403080.Edges.conjecture_edges (n : ℕ) :
+  Nat.card (A403080.Edges.Matchings n (n * (n - 1))) =
+    if n % 2 = 0 then n.factorial ^ 2 else (n - 1).factorial * (n + 1).factorial
+A403080.check_rows : List.map (fun n => A403080.T n (n * (n - 1))) (List.range 11) = A403080.published
+'A403080.loc_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A403080.Tiling.interval_even' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A403080.Tiling.has_hole' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A403080.Tiling.edge_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A403080.Tiling.max_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A403080.Tiling.Tight.block' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A403080.Tiling.Tight.valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A403080.Tiling.Tight.determined' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A403080.Plan.tight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A403080.Plan.hits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A403080.mark_injective' depends on axioms: [propext, Quot.sound]
+'A403080.mark_surjective' depends on axioms: [propext, Quot.sound]
+'A403080.build_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A403080.build_surjective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A403080.codeEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A403080.boardEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A403080.classification' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A403080.card_code' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A403080.card_factorials' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A403080.no_fixed' depends on axioms: [propext, Quot.sound]
+'A403080.grid_upper_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A403080.maximum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A403080.T_factorials' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A403080.conjecture' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A403080.even_case' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A403080.odd_case' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A403080.original_statement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A403080.Edges.forget_bijective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A403080.Edges.matching_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A403080.Edges.conjecture_edges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A403080.check_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS  31 axiom reports. Only standard Lean axioms used.
+Exporting proof terms and their transitive dependencies.
+Export  48265405 bytes  SHA-256 ef5daa195748e0dfb012c26ef4fbecb6c005e90859bd78e22a89e7d7eae5f33a
+Running leanchecker --from-export
+Lean default kernel accepts the solution
+Running lean4lean --import
+[anonymous]:thmDecl _private.A403080.Geometry.0.A403080.cart_across._proof_1_2: lean4lean took 1409
+[anonymous]:thmDecl _private.A403080.Geometry.0.A403080.cart_across._proof_1_1: lean4lean took 1514
+checked 7494 declarations
+Running con-leche --verified --jobs=4
+con-leche: accepted 7493 declarations (--verified)
+con-leche: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
+PASS  All requested checks completed.
+
+Lake offline build with local Mathlib v4.36.0 path override.
+Only dependency resolution used a local manifest. Source contents and lakefile.toml were identical.
+warning: manifest out of date: source kind (git/path) of dependency 'mathlib' changed; use `lake update mathlib` to update it
+✔ [2282/2306] Built A403080.Geometry (16s)
+✔ [2284/2306] Built A403080.Lines (6.9s)
+✔ [2286/2306] Built A403080.Counting (7.2s)
+✔ [2288/2306] Built A403080.Blocks (7.4s)
+✔ [2290/2306] Built A403080.Fill (10s)
+✔ [2292/2306] Built A403080.Construction (7.1s)
+✔ [2294/2306] Built A403080.Bijection (8.8s)
+✔ [2296/2306] Built A403080.Grid (8.8s)
+✔ [2298/2306] Built A403080.Product (8.9s)
+✔ [2300/2306] Built A403080 (6.9s)
+✔ [2302/2306] Built A403080.Examples (7.1s)
+✔ [2304/2306] Built A403080.Edges (7.2s)
+Build completed successfully (2306 jobs).
+PASS  All 31 Lake audit results match the fresh direct build.
+
+Standalone Lean compilation with only Mathlib and its dependencies on LEAN_PATH.
+Checking A403080Standalone.lean  SHA-256 16241e40a049e64f6069b9ac715f9801c9f573502375f69ae5410a437eb33bbb
+lean -DwarningAsError=true A403080Standalone.lean
+A403080.original_statement (n : ℕ) :
+  Nat.card
+      { f //
+        ((∀ (p : Fin (2 * n) × Fin (2 * n)), f (f p) = p) ∧
+            ∀ (p : Fin (2 * n) × Fin (2 * n)),
+              ↑p.1 = ↑(f p).1 ∧ (↑p.2 + 1 = ↑(f p).2 ∨ ↑(f p).2 + 1 = ↑p.2) ∨
+                ↑p.2 = ↑(f p).2 ∧ (↑p.1 + 1 = ↑(f p).1 ∨ ↑(f p).1 + 1 = ↑p.1) ∨
+                  ↑p.1 + 1 = ↑(f p).1 ∧ ↑p.2 + 1 = ↑(f p).2 ∨ ↑(f p).1 + 1 = ↑p.1 ∧ ↑(f p).2 + 1 = ↑p.2) ∧
+          {p | ↑p.1 + 1 = ↑(f p).1 ∧ ↑p.2 + 1 = ↑(f p).2}.card = 2 * (n * (n - 1)) } =
+    if n % 2 = 0 then n.factorial ^ 2 else (n - 1).factorial * (n + 1).factorial
+'A403080.maximum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A403080.conjecture' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A403080.original_statement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A403080.Edges.conjecture_edges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A403080.check_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS  The 5 standalone reports match the modular version.
+
+Independent small-board consistency check (python crosscheck.py)
+ n   board   maximum  number_of_matchings
+ 0    0x0        0    1
+ 1    2x2        0    2
+ 2    4x4        4    4
+ 3    6x6       12    48
+ 4    8x8       24    576
+ 5   10x10      40    17280
+ 6   12x12      60    518400
+PASS  n=0,...,6. Finite consistency check only.
