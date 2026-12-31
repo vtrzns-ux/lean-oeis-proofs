@@ -1,0 +1,22 @@
+name = "dyckMidpoints"
+version = "1.0.0"
+defaultTargets = ["A402822"]
+
+[leanOptions]
+warningAsError = true
+
+[[lean_lib]]
+name = "A402822"
+globs = [
+  "Midpoint.Tree",
+  "Midpoint.Balance",
+  "Midpoint.Return",
+  "Midpoint.Entry",
+  "Midpoint.Binary",
+  "Midpoint.Decode",
+  "Midpoint.Rank",
+  "Midpoint.Dyck",
+  "Midpoint.Maps",
+  "A402822",
+  "OEIS"
+]

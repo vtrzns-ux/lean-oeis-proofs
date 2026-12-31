@@ -1,0 +1,14 @@
+info: dyckMidpoints: no previous manifest, creating one from scratch
+info: toolchain not updated; already up-to-date
+✔ [2/24] Built Midpoint.Tree (2.5s)
+✔ [4/24] Built Midpoint.Binary (3.8s)
+✔ [6/24] Built Midpoint.Balance (3.9s)
+✔ [8/24] Built Midpoint.Decode (3.2s)
+✔ [10/24] Built Midpoint.Return (3.1s)
+✔ [12/24] Built Midpoint.Rank (2.6s)
+✔ [14/24] Built Midpoint.Dyck (2.9s)
+✔ [16/24] Built Midpoint.Maps (2.4s)
+✔ [18/24] Built Midpoint.Entry (21s)
+✔ [20/24] Built A402822 (2.7s)
+✔ [22/24] Built OEIS (2.2s)
+Build completed successfully (24 jobs).

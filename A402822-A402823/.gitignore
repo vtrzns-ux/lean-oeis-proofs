@@ -1,0 +1,7 @@
+.lake/
+.work/
+*.olean
+*.olean.*
+*.ilean
+*.ir
+*.trace

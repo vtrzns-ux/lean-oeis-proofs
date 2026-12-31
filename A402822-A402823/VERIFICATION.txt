@@ -1,0 +1,193 @@
+Lean (version 4.36.0, x86_64-w64-windows-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+Checking Midpoint/Tree.lean  SHA-256 cfb5c63db55ff94ea17b1bd9d14d2800255a5e1e3ecf38e34fe64f26c95443eb
+Checking Midpoint/Balance.lean  SHA-256 41bab1207073e5e48812f5f455250e889d041e3ae5e4841a471b558d743424b6
+Checking Midpoint/Return.lean  SHA-256 8a362c3b4adf945c6bc014ac21b1e2c6d2ab6130d6a022feba234a951a1a1785
+Checking Midpoint/Entry.lean  SHA-256 632f7782665a79c3ccf2ab96c43796d328f786e0cea14dd72d7cb93475b7b7ff
+Checking Midpoint/Binary.lean  SHA-256 451424d843ce2e9799bee64bda59f0c1a2b58998b558a4edbd8eb4a5e9a143a7
+Checking Midpoint/Decode.lean  SHA-256 0a4a9abd6e71bb63a2b0f84248bafd07449afbe161b2a559e69d5456babf92ae
+Checking Midpoint/Rank.lean  SHA-256 edaf90bfd7f36a73dde489f178bc41a17aa0f9224882459dd635e62ccaf07283
+Checking Midpoint/Dyck.lean  SHA-256 61f7801522d61e40b6d25fb2039534ea247ed7b243e3a07ba4bc4fba6e2b2730
+Checking Midpoint/Maps.lean  SHA-256 2c3467e19e6eefb9d6977b068f19110a1fe64eabfc73dfb257275b5b47d5f5b3
+Checking A402822.lean  SHA-256 63e38b5a2286de2c09e338fc5ebbcba1f73ec35eb3adefc8865364c390e62a2a
+Checking OEIS.lean  SHA-256 67111f5fe5a8eae399958acb3d6096e14955471572ef849cee1692b4346a3d94
+Checking Audit.lean  SHA-256 b2081f1401c57f3b292dc0f634631e80a6b63f7aaa971e34b099fafd5388e0fd
+def Midpoint.word : Midpoint.Tree → List Bool :=
+fun x => Midpoint.Tree.brecOn x Midpoint.word._f
+def Midpoint.root : Midpoint.Tree → Midpoint.Tree :=
+fun x =>
+  match x with
+  | Midpoint.Tree.e => Midpoint.Tree.e
+  | Midpoint.Tree.e.N c => c.N Midpoint.Tree.e
+  | (Midpoint.Tree.e.N d).N c => Midpoint.Tree.e.N (d.N c)
+  | ((x.N y).N d).N c => (d.N c).N (x.N y)
+def Midpoint.fork : Midpoint.Tree → Midpoint.Tree :=
+fun t => (Midpoint.transform t).fst
+def Midpoint.step : Midpoint.Tree → Midpoint.Tree :=
+fun t => Midpoint.wrap (Midpoint.fork t)
+def Midpoint.start : Midpoint.Seed → Midpoint.Tree :=
+fun x =>
+  match x with
+  | Midpoint.Seed.a => Midpoint.Tree.e.N (Midpoint.Tree.e.N Midpoint.j)
+  | Midpoint.Seed.b => Midpoint.Tree.e.N (Midpoint.j.N Midpoint.Tree.e)
+def Midpoint.row : Midpoint.Seed → Nat → Midpoint.Tree :=
+fun s x => Nat.brecOn x (Midpoint.row._f s)
+def Midpoint.middle : Midpoint.Tree → Int :=
+fun t => Midpoint.rise (List.take ((Midpoint.word t).length / 2) (Midpoint.word t))
+def Midpoint.put : Nat → Bool → Nat :=
+fun n b => 2 * n + Midpoint.digit b
+def Midpoint.encode : List Bool → Nat :=
+fun w => List.foldl Midpoint.put 0 w
+def Midpoint.width : Nat → Nat :=
+fun n => if n = 0 then 0 else n.log2 + 1
+def Midpoint.excess : Nat → Nat → Int :=
+fun x x_1 => Nat.brecOn (motive := fun x => Nat → Int) x Midpoint.excess._f x_1
+def Midpoint.A402820 : Nat → Int :=
+fun x => Midpoint.excess ((Midpoint.width x + 1) / 2) x
+def Midpoint.A122242 : Nat → Nat :=
+fun n => Midpoint.number Midpoint.Seed.a n
+def Midpoint.A122245 : Nat → Nat :=
+fun n => Midpoint.number Midpoint.Seed.b n
+def Midpoint.A402822 : Nat → Int :=
+fun n => Midpoint.A402820 (Midpoint.A122242 n)
+def Midpoint.A402823 : Nat → Int :=
+fun n => Midpoint.A402820 (Midpoint.A122245 n)
+def Midpoint.Dyck : List Bool → Prop :=
+fun w => Midpoint.rise w = 0 ∧ ∀ (i : Nat), 0 ≤ Midpoint.rise (List.take i w)
+def Midpoint.valid : Nat → Bool :=
+fun x => decide (Midpoint.code (Midpoint.parse x) = x)
+def Midpoint.before : Nat → Nat :=
+fun x => Nat.brecOn x Midpoint.before._f
+def Midpoint.rank : Midpoint.Tree → Nat :=
+fun t => Midpoint.before (Midpoint.code t)
+def Midpoint.A014486 : Nat → Nat :=
+fun i => Midpoint.lookupBelow i (Midpoint.code (Midpoint.tower i) + 1)
+def Midpoint.A057548 : Nat → Nat :=
+fun i => Midpoint.rank (Midpoint.wrap (Midpoint.unrank i))
+def Midpoint.A082358 : Nat → Nat :=
+fun i => Midpoint.rank (Midpoint.fork (Midpoint.unrank i))
+def Midpoint.A122237 : Nat → Nat :=
+fun i => Midpoint.A057548 (Midpoint.A082358 i)
+def Midpoint.index : Midpoint.Seed → Nat → Nat :=
+fun s x => Nat.brecOn x (Midpoint.index._f s)
+def Midpoint.PeriodFrom : (Nat → Int) → Nat → Nat → Prop :=
+fun f N p => 0 < p ∧ ∀ (n : Nat), N ≤ n → f (n + p) = f n
+Midpoint.fork_spec (t : Midpoint.Tree) :
+  Midpoint.fork t =
+    match Midpoint.root t with
+    | Midpoint.Tree.e => Midpoint.Tree.e
+    | l.N r => (Midpoint.fork l).N (Midpoint.fork r)
+Midpoint.row_wt (s : Midpoint.Seed) (n : Nat) (hn : 1 ≤ n) : Midpoint.wt (Midpoint.row s n) = n + 2
+Midpoint.word_counts (t : Midpoint.Tree) (b : Bool) : List.count b (Midpoint.word t) = Midpoint.wt t
+Midpoint.frame_even (s : Midpoint.Seed) (m : Nat) :
+  ∃ r, Midpoint.row s (2 * m + 2) = Midpoint.frame (Midpoint.part s m) r ∧ Midpoint.wt r = m
+Midpoint.frame_odd (s : Midpoint.Seed) (m : Nat) :
+  ∃ l r, Midpoint.row s (2 * m + 3) = Midpoint.frame l r ∧ Midpoint.wt r = Midpoint.wt l + 1
+Midpoint.middle_even (l r : Midpoint.Tree) (h : Midpoint.wt l = Midpoint.wt r + 2) :
+  Midpoint.middle (Midpoint.frame l r) = if Midpoint.pen l = true then 2 else 4
+Midpoint.one_iff_odd (s : Midpoint.Seed) (n : Nat) (hn : 1 ≤ n) : Midpoint.height s n = 1 ↔ n % 2 = 1
+Midpoint.even_height (s : Midpoint.Seed) (m : Nat) :
+  Midpoint.height s (2 * m + 2) = if Midpoint.pen (Midpoint.part s m) = true then 2 else 4
+Midpoint.locked_step {t : Midpoint.Tree} (ht : Midpoint.locked t = true) :
+  Midpoint.pen t = true ∧
+    Midpoint.pen (Midpoint.advance t) = false ∧ Midpoint.locked (Midpoint.advance (Midpoint.advance t)) = true
+Midpoint.locked_tail (s : Midpoint.Seed) (m : Nat) (hm : Midpoint.locked (Midpoint.part s m) = true) (k : Nat) :
+  Midpoint.pen (Midpoint.part s (m + 2 * k)) = true ∧ Midpoint.pen (Midpoint.part s (m + 2 * k + 1)) = false
+Midpoint.entry_a : Midpoint.checkEntry (Midpoint.part Midpoint.Seed.a 331) = true
+Midpoint.entry_b : Midpoint.checkEntry (Midpoint.part Midpoint.Seed.b 324) = true
+Midpoint.tail_bit (s : Midpoint.Seed) (m : Nat) (hm : Midpoint.boundary s < m) :
+  Midpoint.pen (Midpoint.part s m) = true ↔ m % 2 = Midpoint.boundary s % 2
+Midpoint.height_code (t : Midpoint.Tree) : Midpoint.A402820 (Midpoint.encode (Midpoint.word t)) = Midpoint.middle t
+Midpoint.enumeration (i : Nat) : Midpoint.valid (Midpoint.A014486 i) = true ∧ Midpoint.before (Midpoint.A014486 i) = i
+Midpoint.increasing {i j : Nat} (h : i < j) : Midpoint.A014486 i < Midpoint.A014486 j
+Midpoint.enumeration_exact (x : Nat) :
+  (∃ i, Midpoint.A014486 i = x) ↔ Midpoint.Dyck (Midpoint.readBits (Midpoint.width x) x)
+Midpoint.rank_unrank (i : Nat) : Midpoint.rank (Midpoint.unrank i) = i
+Midpoint.unrank_rank (t : Midpoint.Tree) : Midpoint.unrank (Midpoint.rank t) = t
+Midpoint.A082358_permutation : Function.Injective Midpoint.A082358 ∧ Function.Surjective Midpoint.A082358
+Midpoint.A057548_increasing {i k : Nat} (h : i < k) : Midpoint.A057548 i < Midpoint.A057548 k
+Midpoint.A057548_exact (k : Nat) : (∃ i, Midpoint.A057548 i = k) ↔ Midpoint.Primitive (Midpoint.unrank k)
+Midpoint.initial_rank (s : Midpoint.Seed) : Midpoint.index s 1 = Midpoint.rank (Midpoint.start s)
+Midpoint.A122242_rank (n : Nat) : Midpoint.A014486 (Midpoint.A122241 n) = Midpoint.A122242 n
+Midpoint.A122245_rank (n : Nat) : Midpoint.A014486 (Midpoint.A122244 n) = Midpoint.A122245 n
+Midpoint.A402822_eq_one_iff (n : Nat) (hn : 1 ≤ n) : Midpoint.A402822 n = 1 ↔ n % 2 = 1
+Midpoint.A402823_eq_one_iff (n : Nat) (hn : 1 ≤ n) : Midpoint.A402823 n = 1 ↔ n % 2 = 1
+Midpoint.A402822_tail (n : Nat) (hn : 665 ≤ n) :
+  Midpoint.A402822 n = if n % 2 = 1 then 1 else if n % 4 = 0 then 2 else 4
+Midpoint.A402823_tail (n : Nat) (hn : 651 ≤ n) :
+  Midpoint.A402823 n = if n % 2 = 1 then 1 else if n % 4 = 2 then 2 else 4
+Midpoint.A402822_periods (N p : Nat) : Midpoint.PeriodFrom Midpoint.A402822 N p ↔ 665 ≤ N ∧ 0 < p ∧ 4 ∣ p
+Midpoint.A402823_periods (N p : Nat) : Midpoint.PeriodFrom Midpoint.A402823 N p ↔ 651 ≤ N ∧ 0 < p ∧ 4 ∣ p
+Midpoint.A402822_eventually_periodic : ∃ N p, Midpoint.PeriodFrom Midpoint.A402822 N p
+Midpoint.A402823_eventually_periodic : ∃ N p, Midpoint.PeriodFrom Midpoint.A402823 N p
+Midpoint.answer_822 :
+  (∀ (n : Nat), 1 ≤ n → (Midpoint.A402820 (Midpoint.A014486 (Midpoint.A122241 n)) = 1 ↔ n % 2 = 1)) ∧
+    ∀ (N p : Nat),
+      (0 < p ∧
+          ∀ (n : Nat),
+            N ≤ n →
+              Midpoint.A402820 (Midpoint.A014486 (Midpoint.A122241 (n + p))) =
+                Midpoint.A402820 (Midpoint.A014486 (Midpoint.A122241 n))) ↔
+        665 ≤ N ∧ 0 < p ∧ 4 ∣ p
+Midpoint.answer_823 :
+  (∀ (n : Nat), 1 ≤ n → (Midpoint.A402820 (Midpoint.A014486 (Midpoint.A122244 n)) = 1 ↔ n % 2 = 1)) ∧
+    ∀ (N p : Nat),
+      (0 < p ∧
+          ∀ (n : Nat),
+            N ≤ n →
+              Midpoint.A402820 (Midpoint.A014486 (Midpoint.A122244 (n + p))) =
+                Midpoint.A402820 (Midpoint.A014486 (Midpoint.A122244 n))) ↔
+        651 ≤ N ∧ 0 < p ∧ 4 ∣ p
+Midpoint.aligned (n : Nat) (hn : 651 ≤ n) : Midpoint.A402822 (n + 14) = Midpoint.A402823 n
+Midpoint.last_exceptions :
+  Midpoint.A402822 664 = 4 ∧ Midpoint.A402822 668 = 2 ∧ Midpoint.A402823 650 = 4 ∧ Midpoint.A402823 654 = 2
+'Midpoint.fork_spec' does not depend on any axioms
+'Midpoint.row_wt' depends on axioms: [propext, Quot.sound]
+'Midpoint.word_counts' depends on axioms: [propext, Quot.sound]
+'Midpoint.frame_even' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Midpoint.frame_odd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Midpoint.middle_even' depends on axioms: [propext, Quot.sound]
+'Midpoint.one_iff_odd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Midpoint.even_height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Midpoint.locked_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Midpoint.locked_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Midpoint.entry_a' depends on axioms: [propext]
+'Midpoint.entry_b' depends on axioms: [propext]
+'Midpoint.tail_bit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Midpoint.height_code' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Midpoint.enumeration' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Midpoint.increasing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Midpoint.enumeration_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Midpoint.rank_unrank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Midpoint.unrank_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Midpoint.A082358_permutation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Midpoint.A057548_increasing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Midpoint.A057548_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Midpoint.initial_rank' depends on axioms: [propext]
+'Midpoint.A122242_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Midpoint.A122245_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Midpoint.A402822_eq_one_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Midpoint.A402823_eq_one_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Midpoint.A402822_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Midpoint.A402823_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Midpoint.A402822_periods' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Midpoint.A402823_periods' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Midpoint.A402822_eventually_periodic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Midpoint.A402823_eventually_periodic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Midpoint.answer_822' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Midpoint.answer_823' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Midpoint.aligned' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Midpoint.last_exceptions' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS  37 axiom reports. Only standard Lean axioms used.
+Exporting proof terms and their transitive dependencies.
+Export  10123134 bytes  SHA-256 d24c41a24d74a3330d8ecffac63d1becc980f32e22b8ba1918b30a6608fac26d
+Running leanchecker --from-export
+Lean default kernel accepts the solution
+Running lean4lean --import
+[anonymous]:thmDecl _private.Midpoint.Entry.0.Midpoint.entry_b._proof_1_1: lean4lean took 9858
+[anonymous]:thmDecl _private.Midpoint.Entry.0.Midpoint.entry_a._proof_1_1: lean4lean took 10737
+checked 2364 declarations
+Running con-leche --verified --jobs=4
+con-leche: accepted 2363 declarations (--verified)
+con-leche: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
+con-leche: 2 declarations hoisted ahead of the pinned Nat operations they ground: Nat.mul._f, Nat.mul
+PASS  All requested checks completed.
